@@ -7,6 +7,24 @@ export interface Solve {
   timeMs: number;
   penalty: Penalty;
   timestamp: number;
+  /**
+   * The scramble this solve was performed on, as the move list `ScrambleLine`
+   * had on screen when the timer stopped — not a re-derived or re-generated
+   * one. A solve time means nothing on its own; paired with its scramble it
+   * becomes something you can go back and look at, which is what the solves
+   * history section is for.
+   *
+   * Optional, and deliberately so rather than defaulted to `[]`: every solve
+   * already sitting in IndexedDB from before this field existed has no
+   * scramble and never will, and `undefined` says that honestly where an
+   * empty array would read as "scrambled with no moves". It also means the
+   * store needs no migration and `DB_VERSION` stays where it is.
+   *
+   * Nothing writes to it after the solve is recorded. The penalty controls
+   * edit `penalty` and leave the rest of the record alone, so the scramble
+   * stays a snapshot of what was actually solved.
+   */
+  scramble?: string[];
   comment?: string;
 }
 

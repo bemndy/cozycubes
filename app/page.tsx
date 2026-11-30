@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   addSolve,
   clearSolvesByCubeSize,
@@ -98,8 +98,23 @@ export default function TimerPage() {
   const pointerIdle = useMouseIdle(2500, booted);
   const overlayOpen = useAnyOverlayOpen();
 
+  /**
+   * The scramble currently on screen, mirrored out of state.
+   *
+   * onSolveComplete has to record the scramble the solve was actually
+   * performed on, and it runs from a handler inside useHoldReadyState rather
+   * than from a render. Reading the `scramble` state there would mean adding
+   * it to the callback's dependencies, which would hand the hook a fresh
+   * onSolveComplete on every reroll — a new identity several times a session
+   * for a value the callback only ever reads at the moment it fires. A ref
+   * written in the one place the scramble is set keeps the callback stable.
+   */
+  const scrambleRef = useRef<string[]>([]);
+
   const regenerateScramble = useCallback((size: SupportedCubeSize) => {
-    setScramble(generateScrambleForSize(size));
+    const next = generateScrambleForSize(size);
+    scrambleRef.current = next;
+    setScramble(next);
   }, []);
 
   // Reload the persisted solve history whenever the active cube size changes.
@@ -126,6 +141,14 @@ export default function TimerPage() {
         timeMs: rawTimeMs,
         penalty,
         timestamp: Date.now(),
+        // Read before the reroll below replaces it, so this is the scramble
+        // that was on screen for this solve and not the next one's.
+        //
+        // Left undefined rather than `[]` in the one case where there is no
+        // scramble to name: the scrambler failed to warm and the user solved
+        // against a blank line anyway. `[]` would claim the solve was done on
+        // a scramble of zero moves, which is a different (and false) thing.
+        scramble: scrambleRef.current.length > 0 ? scrambleRef.current : undefined,
       };
       setLastSolve(solve);
       setSolves((prev) => [...prev, solve]);
