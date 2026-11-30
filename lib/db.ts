@@ -10,6 +10,11 @@ interface CubeFlowDB extends DBSchema {
 }
 
 const DB_NAME = "cozycubes";
+// Still 1 after `Solve.scramble` was added. IndexedDB stores whole structured
+// values rather than a fixed column set, and the field is optional, so records
+// written before it existed stay readable and nothing has to be backfilled. A
+// bump is only needed for a change the *store* knows about — a new index, or a
+// new object store.
 const DB_VERSION = 1;
 
 let dbPromise: Promise<IDBPDatabase<CubeFlowDB>> | null = null;
