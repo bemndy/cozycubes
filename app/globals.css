@@ -903,6 +903,72 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+   ASCII rule
+   ---------------------------------------------------------------------------
+   The dotted leader AsciiRule renders (components/ui/AsciiRule.tsx).
+
+   `flex: 1 1 0` with `min-width: 0` is the whole sizing story: a zero basis
+   plus a free min-width means the element's own content never factors into the
+   bar's layout, so it fills the slack its neighbours leave and shrinks to
+   nothing rather than pushing them around or widening the bar. A flex item's
+   min-width defaults to its min-content size, not 0, so leaving that out is
+   what would let two hundred middots force a horizontal scrollbar.
+
+   The mask stops are percentages rather than fixed lengths so the fade is
+   always proportional to the slot. At a fixed 2.5rem the two fades overlap and
+   wash the whole line out once the slot is narrow enough — which is exactly
+   the width where the rule is most likely to be on screen on a small laptop.
+
+   Shown only from 1440px, gated on the same breakpoint as the --bar-width step
+   above rather than on a round viewport number of its own, because that step is
+   what actually decides whether there is a rule's worth of room here. The bar's
+   nav and readout come to ~54rem together, so below 1440 the 62rem measure
+   leaves the rule a measured 64px — two or three dots once the end fades have
+   taken their share, which reads as a typo rather than a line. The 78rem
+   measure leaves 320px. Nothing in between: the slack steps when --bar-width
+   does, so one media query covers it and keeping the two on the same boundary
+   means widening the bar later can't silently leave a sliver of a rule behind.
+--------------------------------------------------------------------------- */
+
+.ascii-rule {
+  /* Flipped to block at 1440px below — out of the flex row entirely until
+     then, rather than present at a width too small to read as anything. */
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mini);
+  line-height: 1;
+  /* Spaced out, so it reads as a drawn rule rather than as an ellipsis that
+     ran long. */
+  letter-spacing: 0.42em;
+  color: var(--ink-faint);
+  user-select: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+
+@media (min-width: 1440px) {
+  .ascii-rule {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Background — static wash + vignette only.
 
    The animated blurred-blob mesh from the design file is deliberately deferred

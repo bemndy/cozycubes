@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AsciiRule } from "./ui/AsciiRule";
 import { IconButton } from "./ui/IconButton";
 import {
   ClearGlyph,
@@ -64,7 +65,8 @@ export function Footer({ cubeSize, solveCount, onClearSession, dimmed }: FooterP
         style={{ opacity: dimmed ? 0 : 1, fontWeight: 400 }}
       >
         {/* Same measure as the header. Links pinned left, session pinned right,
-            the gap between them carrying whatever width is left over. */}
+            and at lg and up the width left over between them is carried by the
+            rule rather than by empty space. */}
         <div className="bar-inner">
           <div className="flex items-center justify-between gap-6">
             <nav className="flex items-center gap-3 lg:gap-6">
@@ -99,6 +101,20 @@ export function Footer({ cubeSize, solveCount, onClearSession, dimmed }: FooterP
                 <ClearGlyph />
               </IconButton>
             </nav>
+
+            {/*
+              Fills the slack between the two groups rather than leaving it
+              blank. The bar's two halves read as one row of chrome with a line
+              running through them, which is the detail the footer was missing —
+              and it costs no layout: see .ascii-rule for why it can only ever
+              take space the nav and the readout have already left.
+
+              Wide desktop only — .ascii-rule carries that gate itself, on the
+              same 1440px boundary as the --bar-width step that decides whether
+              there is room for it at all, so there is no breakpoint utility to
+              keep in sync here.
+            */}
+            <AsciiRule />
 
             <SessionReadout solveCount={solveCount} />
           </div>
